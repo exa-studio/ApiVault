@@ -1,0 +1,46 @@
+name: Server CI
+
+on:
+  push:
+    branches: ["main", "release"]
+    paths: ["server/**", ".github/workflows/server.yml"]
+  pull_request:
+    branches: ["main", "release"]
+    paths: ["server/**", ".github/workflows/server.yml"]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+
+    # `#[sqlx::test]` creates a throwaway database per test on this server.
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_USER: apivault
+          POSTGRES_PASSWORD: apivault
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U apivault"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgres://apivault:apivault@localhost:5432/apivault
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: server
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets --locked -- -D warnings
+      - run: cargo test --locked

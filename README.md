@@ -42,7 +42,9 @@
   # Built with
   [![Nuxt.js](https://img.shields.io/badge/nuxt.js-35495E?style=for-the-badge&logo=nuxtdotjs&logoColor=4FC08D)](https://nuxt.com/)
   [![Vue.js](https://img.shields.io/badge/Vue.js-35495E?style=for-the-badge&logo=vuedotjs&logoColor=4FC08D)](https://vuejs.org/)
-  [![Django](https://img.shields.io/badge/Django-000000?style=for-the-badge&logo=django&logoColor=white)](https://www.djangoproject.com/start/overview/)
+  [![Rust](https://img.shields.io/badge/Rust-000000?style=for-the-badge&logo=rust&logoColor=white)](https://www.rust-lang.org/)
+  [![Axum](https://img.shields.io/badge/Axum-000000?style=for-the-badge&logo=rust&logoColor=white)](https://github.com/tokio-rs/axum)
+  [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-316192?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 
 
 
@@ -73,12 +75,6 @@ cd frontend
 cat .env.dev > .env
 ```
 
-Same action inside /backend folder
-```bash
-cd backend
-cat .env.dev > .env
-```
-
 ## Client/Server side using Docker
 ```bash
 # Go into the root folder
@@ -88,22 +84,17 @@ cd ApiVault
 docker-compose up
 ```
 
-## Important note:
-On first docker-compose launch, your terminal could tell you:
+## Backend
+The backend lives in `server/` (Rust + [Axum](https://github.com/tokio-rs/axum)) and listens on **localhost:9001**.
+On startup it applies the database migrations and, when the database is empty, loads the
+public API catalog from `server/seeds/catalog.sql`, so a fresh install already lists every API.
+
+To moderate submitted APIs, give your account the admin type after your first login and open **/admin**:
 ```bash
-database_dev  | 2023-05-26 13:38:01.598 UTC [83] ERROR:  relation "vault_api" does not exist at character 232
-database_dev  | 2023-05-26 13:38:01.598 UTC [83] STATEMENT:  SELECT "vault_api"."id", "vault_api"."name", "vault_api"."auth", "vault_api"."category_id", "vault_api"."cors", "vault_api"."description", "vault_api"."https", "vault_api"."url", "vault_api"."view_count", "vault_api"."source" FROM "vault_api" LIMIT 21
-database_dev  | 2023-05-26 13:38:01.624 UTC [83] ERROR:  relation "vault_api" does not exist at character 232
-```
-or
-```bash
-server_dev    |   File "/usr/local/lib/python3.8/dist-packages/psycopg2/__init__.py", line 122, in connect
-server_dev    |     conn = _connect(dsn, connection_factory=connection_factory, **kwasync)
-server_dev    | psycopg2.OperationalError: connection to server at "database" (172.20.0.2), port 5432 failed: Connection refused
-server_dev    |         Is the server running on that host and accepting TCP/IP connections?
+docker exec apivault_database_dev psql -U apivault -c "UPDATE authentication_defaultuser SET type = 'A' WHERE email = 'you@example.com'"
 ```
 
-To fix those erros just stop it and relaunch `docker-compose up`
+Backend development and tests are described in `CLAUDE.md` (section "Commands").
 
 **Note**:
 
