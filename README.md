@@ -40,8 +40,9 @@
 <div align="center">
 
   # Built with
-  [![Nuxt.js](https://img.shields.io/badge/nuxt.js-35495E?style=for-the-badge&logo=nuxtdotjs&logoColor=4FC08D)](https://nuxt.com/)
-  [![Vue.js](https://img.shields.io/badge/Vue.js-35495E?style=for-the-badge&logo=vuedotjs&logoColor=4FC08D)](https://vuejs.org/)
+  [![Next.js](https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+  [![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev/)
+  [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-0F172A?style=for-the-badge&logo=tailwindcss&logoColor=38BDF8)](https://tailwindcss.com/)
   [![Rust](https://img.shields.io/badge/Rust-000000?style=for-the-badge&logo=rust&logoColor=white)](https://www.rust-lang.org/)
   [![Axum](https://img.shields.io/badge/Axum-000000?style=for-the-badge&logo=rust&logoColor=white)](https://github.com/tokio-rs/axum)
   [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-316192?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
@@ -69,11 +70,8 @@ Inside root repository folder rename .env.dev file
 cat .env.dev > .env
 ```
 
-Inside /frontend folder rename .env.sample file
-```bash
-cd frontend
-cat .env.dev > .env
-```
+The frontend gets its configuration (`API_URL`, `GOOGLE_CLIENT_ID`) from docker-compose.
+To run it outside Docker, see `frontend/README.md`.
 
 ## Client/Server side using Docker
 ```bash
@@ -112,7 +110,6 @@ Now just go on **localhost:3000** on your browser.
 This software uses the following open source packages:
 
 ### Tools 🔧
-- [GSAP](https://greensock.com/gsap/)
 - [public-apis](https://github.com/public-apis/public-apis) (a portion of our data)
 
 <hr />

@@ -58,22 +58,19 @@ services:
   #--------------
   client:
     container_name: apivault_client
-    labels:
-      - "com.host.project=apivault-nuxt"
+    build:
+      context: ./frontend
     depends_on:
       - server
-    volumes:
-      - .:/code
-    tty: true
-    stdin_open: true
+    # Read by the Next.js server at runtime: the same image works in every environment.
+    environment:
+      API_URL: http://server:9001
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
     stop_grace_period: 10s
-    stop_signal: SIGTERM
     networks:
       apivault-network:
         aliases:
           - apivault-network
     ports:
       - "3000:3000"
-      - "24678:24678"
-      - "9222:9222"
-      - "5454:5555"
+    restart: unless-stopped

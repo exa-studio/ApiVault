@@ -14,17 +14,13 @@ services:
   client:
     container_name: apivault_client_dev
     build:
-      context: ./frontend
-      dockerfile: ./Dockerfile
-    environment:
-      - NUXT_HOST=0.0.0.0
-      - STRAPI_URL=http://server:9001/
-      - API_URL_BROWSER=/api
-    user: node
+      target: dev
     volumes:
-      - .:/code
-    command: sh -c "python3 frontend/docker/start_server.py"
-  
+      - ./frontend:/app
+      - /app/node_modules
+      - /app/.next
+    restart: "no"
+
   server:
     container_name: apivault_server_dev
     # Development-only values; the Google client id is public (the frontend ships it).

@@ -3,11 +3,9 @@
 ApiVault is a public catalog of APIs. Users browse, search, and like APIs, and
 they can submit new ones for moderation.
 
-- `frontend/`: Nuxt 3 (Vue 3, TypeScript). It talks to the backend only through
-  `frontend/services/ApivaultServices.ts`. It is **being replaced** by `frontend-next/`
-  and is kept only as the reference implementation until the new frontend reaches parity.
-- `frontend-next/`: the new frontend, Next.js + Tailwind (see "Frontend Migration").
-  All new frontend work goes here. It replaces `frontend/` once it reaches parity.
+- `frontend/`: Next.js + Tailwind (see "Frontend"). It talks to the backend only
+  through `frontend/src/services/api/`. It replaced the Nuxt 3 frontend, which is in
+  the git history before the swap if a reference is needed.
 - `backend/`: the current Django REST Framework backend. It is **being replaced**
   and is kept only as the reference implementation until the Rust backend
   reaches parity.
@@ -182,7 +180,7 @@ Rules that live in Django signals/ORM today and must become explicit SQL:
 
 The frontend depends on these exact paths, including the trailing slashes under
 `/api/auth/` and the missing slashes elsewhere, and on these JSON shapes. Changing
-them requires a matching change in `frontend/services/ApivaultServices.ts`.
+them requires a matching change in `frontend/src/services/api/`.
 
 `ApiItem` is `{id, name, auth, category (name string), cors, description, https, url, likes_count, liked_by_user}`.
 `liked_by_user` is `true` only when the request is authenticated and the user liked that API.
@@ -228,7 +226,7 @@ Known Django defects. Fix them in the new backend and do not replicate them:
 - `/api/my_api` always returns `liked_by_user: false`. Compute it like the other lists.
 
 Moderation: an internal panel replaces the Django admin. The backend side is
-`/api/admin/*` above. The UI is `frontend-next/src/app/admin/page.tsx` (data from
+`/api/admin/*` above. The UI is `frontend/src/app/admin/page.tsx` (data from
 `src/services/api/moderation.ts`, actions in `src/components/admin/moderation-queue.tsx`):
 admins see the queue and approve or reject through the `/api/backend` proxy, and anyone
 else gets the 404 page. There is no navigation link to it, because `/api/auth/user/` does
@@ -243,32 +241,41 @@ Not ported, on purpose:
 - The management commands: `populate_api_data` is superseded by the catalog seed, and
   `add_apis_guru_data` was a one-off import.
 
-## Frontend Migration: Nuxt → Next.js
+## Frontend
 
-`frontend-next/` uses the same stack as Avely (`../Avely/avely.me`). Introduce a
-dependency only when the phase that needs it starts.
+`frontend/` uses the same stack as Avely (`../Avely/avely.me`). Introduce a
+dependency only when a concrete need appears.
 
 - Next.js 16 (App Router, `output: 'standalone'`, Cache Components), React 19,
   TypeScript strict. Next 16 differs from older versions: read the relevant guide in
-  `frontend-next/node_modules/next/dist/docs/` before using an API (see `frontend-next/AGENTS.md`).
+  `frontend/node_modules/next/dist/docs/` before using an API (see `frontend/AGENTS.md`).
 - Tailwind v4 with design tokens in `src/app/globals.css`, `tailwind-variants`,
   `tailwind-merge`. UI primitives from react-aria-components / Intent UI.
-- TanStack Query v5 (server prefetch + `HydrationBoundary`), zustand, nuqs for state
-  kept in the URL (search, ordering), react-hook-form + zod, lucide-react, sonner.
+- Pages read backend data in Server Components (`src/services/api/vault.ts`), so the
+  HTML is indexable. TanStack Query v5 is used only on the client: likes (optimistic
+  with rollback), "Load More", the categories in the submit dialog.
+  Search and ordering live in the URL (`?q=`, `?order=`) via `next/form` and links.
+  react-hook-form + zod, lucide-react, sonner.
+- Backend reads call `connection()` before `'use cache'`: the backend is not reachable
+  during `next build`, so nothing that needs it may be prerendered.
 - Package manager: **Bun** (`packageManager` in `package.json`, `mise.toml`). Do not add
   npm/yarn lockfiles.
 - Removed on purpose, do not reintroduce: Bootstrap, FontAwesome, SCSS, Firebase
   Analytics, the Enzuzo cookie banner, `next-auth`, `gsap`.
-- Auth: the browser never sees the JWT. A Next.js route handler exchanges the Google
-  credential with the backend and stores the tokens in `httpOnly` cookies; authenticated
-  backend calls go through Next.js route handlers. The HTTP contract above is consumed
-  from `frontend-next/src/services/api/`.
-- Configuration is read by the Next.js server **at runtime** (`API_URL`, `SITE_URL`,
-  `GOOGLE_CLIENT_ID`, see `frontend-next/.env.example`). Do not use `NEXT_PUBLIC_*`
+- Auth: the browser never sees the JWT. A Server Action (`src/services/auth/actions.ts`)
+  exchanges the Google credential with the backend and stores the access token in the
+  `httpOnly` cookie `apivault_access` (15 days, like the token). The refresh token is
+  discarded: when the access token expires the user signs in again. Client-side backend
+  calls go through the proxy `src/app/api/backend/[...path]/route.ts`, which attaches
+  the token; public reads retry anonymously on 401 so an expired cookie does not break
+  browsing. The HTTP contract above is consumed from `frontend/src/services/api/`.
+- Configuration is read by the Next.js server **at runtime** (`API_URL`,
+  `GOOGLE_CLIENT_ID`, see `frontend/.env.example`). Do not use `NEXT_PUBLIC_*`
   variables: they are frozen at build time and would break the single Docker image.
-- Phases: 0 setup/tooling/Docker → 1 design tokens, API layer, providers, layout →
-  2 auth → 3 page porting with server-side data for SEO → 4 SEO and metadata →
-  5 audit, tests, visual parity, swap `frontend-next/` → `frontend/`.
+  The canonical site URL is the constant in `src/lib/site.ts`.
+- The theme key in `localStorage` (`APIVaultTheme`) and the public paths
+  (`/categories/{name}`, `/user/apis`, …) are the ones the Nuxt frontend used: keep
+  them, users and search engines already have them.
 
 ## Commands
 
@@ -290,17 +297,16 @@ docker run -d --name apivault-test-db -e POSTGRES_USER=apivault -e POSTGRES_PASS
 DATABASE_URL=postgres://apivault:apivault@127.0.0.1:55439/apivault cargo test
 ```
 
-New frontend, run from `frontend-next/`:
+Frontend, run from `frontend/`:
 
 ```bash
 bun install
 bun run dev                       # http://localhost:3000, needs .env.local (copy .env.example)
 bun run lint && bun run typecheck
+bun run test                      # Vitest
 bun run format                    # Prettier: always run before committing
-bun run build
+bun run build                     # standalone output; production runs it via Docker
 ```
-
-Legacy frontend, run from `frontend/`: `yarn install`, `yarn dev`, `yarn build`.
 
 Full stack: `docker compose up` (uses `.env.dev`, which selects the dev compose override).
 

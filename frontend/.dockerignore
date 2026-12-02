@@ -1,4 +1,8 @@
-.idea
+node_modules
+.next
+.env*
+!.env.example
+*.log
 .git
-../node_modules/
-node_modules/
+Dockerfile
+.dockerignore
