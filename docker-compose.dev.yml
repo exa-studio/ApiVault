@@ -15,6 +15,9 @@ services:
     container_name: apivault_client_dev
     build:
       target: dev
+    # The client id must be the one the server checks Google tokens against.
+    environment:
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-64963022344-iv3em0agnmlcvohcjcrq4j4h485pkee1.apps.googleusercontent.com}
     volumes:
       - ./frontend:/app
       - /app/node_modules
