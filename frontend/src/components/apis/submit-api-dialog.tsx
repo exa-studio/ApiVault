@@ -38,12 +38,15 @@ type SubmitApiDialogProps = {
 }
 
 export function SubmitApiDialog({ isSignedIn, triggerVariant, children }: SubmitApiDialogProps) {
+	// Controlled so the form is mounted only while open: DialogTrigger keeps its children
+	// mounted when closed, and the form state (or "submitted") would survive a close.
+	const [isOpen, setOpen] = useState(false)
+
 	return (
-		<DialogTrigger>
+		<DialogTrigger isOpen={isOpen} onOpenChange={setOpen}>
 			<Button variant={triggerVariant}>{children}</Button>
-			{isSignedIn ? (
-				<SubmitApiModal />
-			) : (
+			{isSignedIn && isOpen && <SubmitApiModal />}
+			{!isSignedIn && (
 				<Modal title="Submit your API">
 					<p className="text-lg">Please login to submit a new API.</p>
 				</Modal>
@@ -52,7 +55,6 @@ export function SubmitApiDialog({ isSignedIn, triggerVariant, children }: Submit
 	)
 }
 
-// The modal unmounts when closed, so every opening starts from an empty form.
 function SubmitApiModal() {
 	const [isSubmitted, setSubmitted] = useState(false)
 

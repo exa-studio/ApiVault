@@ -31,14 +31,17 @@ type FeedbackFormValues = z.infer<typeof feedbackSchema>
 
 /** Floating "Feedback" button, bottom right on every page. */
 export function FeedbackDialog({ isSignedIn }: { isSignedIn: boolean }) {
+	// Controlled so the form is mounted only while open: DialogTrigger keeps its children
+	// mounted when closed, and the form state (or "submitted") would survive a close.
+	const [isOpen, setOpen] = useState(false)
+
 	return (
-		<DialogTrigger>
+		<DialogTrigger isOpen={isOpen} onOpenChange={setOpen}>
 			<Button variant="inverted" className="fixed right-3 bottom-3 z-30 text-[13px]">
 				Feedback
 			</Button>
-			{isSignedIn ? (
-				<FeedbackModal />
-			) : (
+			{isSignedIn && isOpen && <FeedbackModal />}
+			{!isSignedIn && (
 				<Modal title="FEEDBACK">
 					<p className="text-lg">Please login to send us your feedback.</p>
 				</Modal>
