@@ -29,6 +29,8 @@ downloads/
 eggs/
 .eggs/
 lib/
+# Meant for Python build output: the frontend's source modules live in src/lib/.
+!frontend/src/lib/
 lib64/
 parts/
 sdist/
