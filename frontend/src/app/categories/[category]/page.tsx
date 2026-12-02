@@ -8,21 +8,21 @@ import { SearchBar, readSearchQuery } from '@/components/apis/search-bar'
 import { SearchResults } from '@/components/apis/search-results'
 import { PageHero, SectionTitle } from '@/components/page/page-header'
 import { Skeleton } from '@/components/ui/skeleton'
-import { categoryHref, categoryNames, isKnownCategory } from '@/lib/categories'
+import { categoryHref, categoryNames, resolveCategoryName } from '@/lib/categories'
 import { getCategoryApis, type CategoryOrder } from '@/services/api/vault'
 
 type CategoryPageProps = PageProps<'/categories/[category]'>
 
-// Every known category is prerendered. Unknown ones become a 404 in `readCategoryName`
-// instead of reaching the backend, which answers 500 for them.
+// Every known category is prerendered. `proxy.ts` answers unknown ones with a 404
+// before rendering; `readCategoryName` keeps them from reaching the backend anyway.
 export function generateStaticParams() {
 	return categoryNames.map((categoryName) => ({ category: categoryName }))
 }
 
 async function readCategoryName(params: CategoryPageProps['params']) {
-	// Next.js hands over the segment already URL-decoded ("Art & Design").
-	const { category: categoryName } = await params
-	if (!isKnownCategory(categoryName)) {
+	const { category } = await params
+	const categoryName = resolveCategoryName(category)
+	if (categoryName === null) {
 		notFound()
 	}
 

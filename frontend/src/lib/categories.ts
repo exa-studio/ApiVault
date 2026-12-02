@@ -115,8 +115,26 @@ const categoryIcons: Record<string, LucideIcon> = {
 
 export const categoryNames = Object.keys(categoryIcons)
 
-export function isKnownCategory(name: string) {
-	return Object.hasOwn(categoryIcons, name)
+/**
+ * The known category a `/categories/{segment}` URL names, or null.
+ * Both forms of the segment are accepted because Next.js hands it to the page
+ * sometimes URL-decoded ("Art & Design") and sometimes still encoded
+ * ("Art%20%26%20Design"), and the proxy always sees it encoded.
+ */
+export function resolveCategoryName(segment: string): string | null {
+	if (Object.hasOwn(categoryIcons, segment)) {
+		return segment
+	}
+
+	let decodedSegment: string
+	try {
+		decodedSegment = decodeURIComponent(segment)
+	} catch {
+		// A malformed escape such as "%" names no category.
+		return null
+	}
+
+	return Object.hasOwn(categoryIcons, decodedSegment) ? decodedSegment : null
 }
 
 /** Categories added to the backend after this list fall back to a generic folder icon. */

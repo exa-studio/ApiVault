@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 
-import { isKnownCategory } from '@/lib/categories'
+import { resolveCategoryName } from '@/lib/categories'
 import { ACCESS_TOKEN_COOKIE } from '@/lib/session'
 
 const CATEGORY_PATH_PREFIX = '/categories/'
@@ -16,8 +16,8 @@ export function proxy(request: NextRequest) {
 	if (pathname.startsWith(CATEGORY_PATH_PREFIX)) {
 		// The categories are a fixed list: an unknown one is a real 404 for crawlers,
 		// not a 200 page showing the not-found UI.
-		const categoryName = decodeCategoryName(pathname)
-		if (categoryName === null || !isKnownCategory(categoryName)) {
+		const categoryName = resolveCategoryName(pathname.slice(CATEGORY_PATH_PREFIX.length))
+		if (categoryName === null) {
 			return NextResponse.rewrite(new URL('/_not-found', request.url))
 		}
 
@@ -32,15 +32,6 @@ export function proxy(request: NextRequest) {
 	}
 
 	return NextResponse.next()
-}
-
-/** Returns null for a malformed escape (`/categories/%`), which is no category either. */
-function decodeCategoryName(pathname: string) {
-	try {
-		return decodeURIComponent(pathname.slice(CATEGORY_PATH_PREFIX.length))
-	} catch {
-		return null
-	}
 }
 
 export const config = {
