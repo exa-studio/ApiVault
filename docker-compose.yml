@@ -15,6 +15,13 @@ services:
       - ./data-db/db:/var/lib/postgresql/data
     ports:
       - "5432:5432"
+    # The server connects and migrates at startup, so it waits until Postgres accepts
+    # connections (the first start initializes the data directory and takes a while).
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
     networks:
       apivault-network:
         aliases:
@@ -26,44 +33,44 @@ services:
   server:
     container_name: apivault_server
     build:
-      context: ./backend
-      dockerfile: ./docker/Dockerfile
+      context: ./server
     depends_on:
-      - database
-    volumes:
-      - .:/code
-    tty: true
-    stdin_open: true
+      database:
+        condition: service_healthy
+    # Migrations run at startup. JWT_SECRET must equal the old Django SECRET_KEY
+    # until the tokens issued by Django have expired. Not `:?`-guarded because the dev
+    # override supplies its own values; the server refuses to start if any is empty.
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-}
+      JWT_SECRET: ${JWT_SECRET:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+    stop_grace_period: 35s
     networks:
       apivault-network:
         aliases:
           - apivault-network
-
-    command: python3 backend/docker/command/start_server.py
     ports:
       - "9001:9001"
+    restart: unless-stopped
 
   #--------------
   # Frontend App
   #--------------
   client:
     container_name: apivault_client
-    labels:
-      - "com.host.project=apivault-nuxt"
+    build:
+      context: ./frontend
     depends_on:
       - server
-    volumes:
-      - .:/code
-    tty: true
-    stdin_open: true
+    # Read by the Next.js server at runtime: the same image works in every environment.
+    environment:
+      API_URL: http://server:9001
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
     stop_grace_period: 10s
-    stop_signal: SIGTERM
     networks:
       apivault-network:
         aliases:
           - apivault-network
     ports:
       - "3000:3000"
-      - "24678:24678"
-      - "9222:9222"
-      - "5454:5555"
+    restart: unless-stopped

@@ -14,28 +14,25 @@ services:
   client:
     container_name: apivault_client_dev
     build:
-      context: ./frontend
-      dockerfile: ./Dockerfile
+      target: dev
+    # The client id must be the one the server checks Google tokens against.
     environment:
-      - NUXT_HOST=0.0.0.0
-      - STRAPI_URL=http://server:9001/
-      - API_URL_BROWSER=/api
-    user: node
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-64963022344-iv3em0agnmlcvohcjcrq4j4h485pkee1.apps.googleusercontent.com}
     volumes:
-      - .:/code
-    command: sh -c "python3 frontend/docker/start_server.py"
-  
+      - ./frontend:/app
+      - /app/node_modules
+      - /app/.next
+    restart: "no"
+
   server:
     container_name: apivault_server_dev
+    # Development-only values; the Google client id is public (the frontend ships it).
     environment:
-      - DB_ENGINE=django.contrib.gis.db.backends.postgis
-      - DB_HOST=db_postgis_apivault
-      - DB_NAME=apivault
-      - DB_USER=apivault
-      - DB_PASSWORD=apivault
-      - DB_PORT=5432
-      - DEBUG=${DEBUG}
-    command: sh -c "python3 backend/docker/command/start_server.py"
+      DATABASE_URL: postgres://apivault:apivault@database:5432/apivault
+      JWT_SECRET: ${JWT_SECRET:-development-only-secret}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-64963022344-iv3em0agnmlcvohcjcrq4j4h485pkee1.apps.googleusercontent.com}
+      RUST_LOG: apivault_server=debug,tower_http=debug
+    restart: "no"
     networks:
       apivault-network:
         aliases:
