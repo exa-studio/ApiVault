@@ -611,7 +611,6 @@
 | [FRED](https://fred.stlouisfed.org/docs/api/fred/) | Economic data from the Federal Reserve Bank of St. Louis | apiKey | True | yes |
 | [Front Accounting APIs](https://frontaccounting.com/fawiki/index.php?n=Devel.SimpleAPIModule) | Front accounting is multilingual and multicurrency software for small businesses | OAuth | True | yes |
 | [Hotstoks](https://hotstoks.com?utm_source=public-apis) | Stock market data powered by SQL | apiKey | True | yes |
-| [IEX Cloud](https://iexcloud.io/docs/api/) | Realtime & Historical Stock and Market Data | apiKey | True | yes |
 | [IG](https://labs.ig.com/gettingstarted) | Spreadbetting and CFD Market Data | apiKey | True | unknown |
 | [Indian Mutual Fund](https://www.mfapi.in/) | Get complete history of India Mutual Funds Data |  | True | unknown |
 | [Intrinio](https://intrinio.com/) | A wide selection of financial data feeds | apiKey | True | unknown |
@@ -632,6 +631,7 @@
 | [Styvio](https://www.Styvio.com) | Realtime and historical stock data and current stock sentiment | apiKey | True | unknown |
 | [Tax Data API](https://apilayer.com/marketplace/tax_data-api) | Instant VAT number and tax validation across the globe | apiKey | True | unkown |
 | [Tradier](https://developer.tradier.com) | US equity/option market data (delayed, intraday, historical) | OAuth | True | yes |
+| [TradingLookup](https://tradinglookup.com/data/) | Keyless CC BY 4.0 datasets for exchange hours, holidays, macro releases, and CFD loss rates |  | True | yes |
 | [Twelve Data](https://twelvedata.com/) | Stock market data (real-time & historical) | apiKey | True | unknown |
 | [WallstreetBets](https://dashboard.nbshare.io/apps/reddit/api/) | WallstreetBets Stock Comments Sentiment Analysis |  | True | unknown |
 | [Yahoo Finance](https://www.yahoofinanceapi.com/) | Real time low latency Yahoo Finance API for stock market, crypto currencies, and currency exchange | apiKey | True | yes |
