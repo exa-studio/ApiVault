@@ -315,6 +315,7 @@
 | API | Description | Auth | HTTPS | Cors |
 | --- | --- | --- | --- | --- |
 | [1Forge](https://1forge.com/forex-data-api/api-documentation) | Forex currency market data | apiKey | True | unknown |
+| [AllRatesToday](https://allratestoday.com/open-api/) | Official exchange rates from central banks and tax authorities |  | True | yes |
 | [Amdoren](https://www.amdoren.com/currency-api/) | Free currency API with over 150 currencies | apiKey | True | unknown |
 | [apilayer fixer.io](https://fixer.io) | Exchange rates and currency conversion | apiKey | False | unknown |
 | [Bank of Russia](https://www.cbr.ru/development/SXML/) | Exchange rates and currency conversion |  | True | unknown |
