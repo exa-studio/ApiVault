@@ -585,6 +585,7 @@
 | API | Description | Auth | HTTPS | Cors |
 | --- | --- | --- | --- | --- |
 | [Eventbrite](https://www.eventbrite.com/platform/api/) | Find events | OAuth | True | unknown |
+| [Korea Public Events](https://maldives7700-commits.github.io/openapi.json) | Daily-updated Korean public-institution giveaway events (quizzes, surveys, gifticons) with deadlines, verified answers and guides; responses include a separate sponsored-ad object |  | True | yes |
 | [SeatGeek](https://platform.seatgeek.com/) | Search events, venues and performers | apiKey | True | unknown |
 | [Ticketmaster](http://developer.ticketmaster.com/products-and-docs/apis/getting-started/) | Search events, attractions, or venues | apiKey | True | unknown |
 
